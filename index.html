@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HOME">
+<title>HOME by Angelina</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg: #090909;
+  --card: #161616;
+  --gold: #c9ad7f;
+  --muted: #929292;
+  --line: #292929;
+  --white: #f5f5f5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--white);
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+main {
+  max-width: 580px;
+  margin: auto;
+  padding: 24px 20px 120px;
+}
+h1 {
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -1.5px;
+  margin: 12px 0;
+}
+h2 { font-size: 20px; font-weight: 500; }
+p { color: var(--muted); line-height: 1.5; }
+small { color: var(--muted); }
+.brand {
+  color: var(--gold);
+  letter-spacing: 7px;
+  font-size: 24px;
+  font-weight: 600;
+}
+.subtitle {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.card {
+  background: linear-gradient(145deg,#1c1c1c,#111);
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px;
+}
+.ring {
+  width: 106px;
+  height: 106px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--gold) 0%, #303030 0%);
+}
+.ring-inner {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #161616;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+}
+.eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tile {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 18px;
+  border-radius: 20px;
+  text-align: left;
+  color: white;
+}
+.tile strong {
+  display: block;
+  margin: 14px 0 7px;
+  font-size: 16px;
+}
+.tile-icon { color: var(--gold); font-size: 25px; }
+.bar {
+  height: 4px;
+  background: #303030;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 15px;
+}
+.bar div {
+  height: 100%;
+  background: var(--gold);
+  transition: width .3s;
+}
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  margin-bottom: 8px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.task-info { flex: 1; min-width: 0; }
+.task-info small {
+  display: block;
+  margin-top: 5px;
+}
+.task.done .task-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.check {
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: transparent;
+  color: #090909;
+  flex-shrink: 0;
+  padding: 0;
+}
+.done .check { background: var(--gold); }
+button, input, select {
+  font: inherit;
+}
+button { cursor: pointer; }
+button:disabled { opacity: .5; }
+.gold {
+  background: var(--gold);
+  color: #090909;
+  border: 0;
+  padding: 15px;
+  border-radius: 14px;
+  font-weight: 600;
+  width: 100%;
+}
+.ghost {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 12px;
+}
+.more {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 22px;
+}
+input, select {
+  width: 100%;
+  background: #111;
+  color: white;
+  border: 1px solid #333;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 8px 0 15px;
+  color-scheme: dark;
+}
+label { font-size: 13px; color: var(--muted); }
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(15,15,15,.97);
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 5px calc(14px + env(safe-area-inset-bottom));
+  z-index: 10;
+}
+nav button {
+  background: none;
+  border: 0;
+  color: #777;
+  font-size: 10px;
+  min-width: 52px;
+}
+nav span {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 5px;
+}
+nav button.active { color: var(--gold); }
+.tabs {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  margin: 18px 0;
+}
+.tabs button {
+  white-space: nowrap;
+  background: #191919;
+  color: #aaa;
+  border: 1px solid #333;
+  border-radius: 30px;
+  padding: 10px 15px;
+}
+.tabs button.active {
+  background: var(--gold);
+  color: black;
+}
+.login {
+  min-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.login-logo {
+  text-align: center;
+  margin-bottom: 45px;
+}
+.error { color: #ff9a9a; }
+dialog {
+  width: calc(100% - 32px);
+  max-width: 480px;
+  background: #191919;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 24px;
+  padding: 24px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+dialog::backdrop {
+  background: rgba(0,0,0,.8);
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7,1fr);
+  gap: 5px;
+  text-align: center;
+}
+.day {
+  background: #202020;
+  border: 1px solid transparent;
+  color: white;
+  border-radius: 10px;
+  padding: 12px 0;
+}
+.day.selected {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.day.today { background: #443924; }
+.hidden { display: none !important; }
+</style>
+</head>
+
+<body>
+
+<main id="loginScreen" class="login">
+  <div class="login-logo">
+    <div class="brand">HOME.</div>
+    <div class="subtitle">BY ANGELINA</div>
+  </div>
+  <div class="card">
+    <h1>Willkommen.</h1>
+    <p>Dein Zuhause. Deine Routine. Dein Moment.</p>
+    <form id="loginForm">
+      <label>E-Mail-Adresse</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label>Passwort</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="gold" type="submit">Anmelden</button>
+    </form>
+    <p id="loginError" class="error"></p>
+  </div>
+</main>
+
+<main id="app" class="hidden">
+  <header>
+    <div>
+      <div class="brand">HOME.</div>
+      <div class="subtitle">BY ANGELINA</div>
+    </div>
+    <div class="avatar" onclick="navigate('profile')">A</div>
+  </header>
+  <p id="status" class="error"></p>
+  <section id="content"></section>
+</main>
+
+<nav id="navigation" class="hidden">
+  <button data-page="home" onclick="navigate('home')"><span>⌂</span>Home</button>
+  <button data-page="tasks" onclick="navigate('tasks')"><span>☷</span>Aufgaben</button>
+  <button data-page="calendar" onclick="navigate('calendar')"><span>▦</span>Kalender</button>
+  <button data-page="stats" onclick="navigate('stats')"><span>▥</span>Statistik</button>
+  <button data-page="profile" onclick="navigate('profile')"><span>◎</span>Profil</button>
+</nav>
+
+<dialog id="editor">
+  <h2 id="editorTitle">Neue Aufgabe</h2>
+  <form id="taskForm">
+    <input id="taskId" type="hidden">
+    <label>Aufgabe</label>
+    <input id="taskName" required maxlength="150">
+    <label>Kategorie</label>
+    <select id="taskCategory">
+      <option>Haushalt</option>
+      <option>Küche</option>
+      <option>Badezimmer</option>
+      <option>Schlafzimmer</option>
+      <option>Wäsche</option>
+      <option>Wohnzimmer</option>
+      <option>Sonstiges</option>
+    </select>
+    <label>Wiederholung</label>
+    <select id="taskFrequency">
+      <option value="daily">Täglich</option>
+      <option value="weekly">Wöchentlich</option>
+      <option value="monthly">Monatlich</option>
+      <option value="once">Einmalig / bei Bedarf</option>
+    </select>
+    <label>Wochentag (optional)</label>
+    <select id="taskWeekday">
+      <option value="">Beliebig</option>
+      <option value="1">Montag</option>
+      <option value="2">Dienstag</option>
+      <option value="3">Mittwoch</option>
+      <option value="4">Donnerstag</option>
+      <option value="5">Freitag</option>
+      <option value="6">Samstag</option>
+      <option value="7">Sonntag</option>
+    </select>
+    <label>Datum (optional)</label>
+    <input type="date" id="taskDate">
+    <label>Geplante Uhrzeit (optional)</label>
+    <input type="time" id="taskTime">
+    <button class="gold" type="submit">Speichern</button>
+  </form>
+  <br>
+  <button class="ghost" onclick="editor.close()">Abbrechen</button>
+  <button class="ghost hidden" id="deleteButton" onclick="deleteTask()">Löschen</button>
+</dialog>
+
+<script>
+const URL = "https://wzzwyvzgravykchxojaj.supabase.co";
+const KEY = "sb_publishable_zKHV2RP47d-3sG04XC4pfQ_FyO2-frV";
+
+const db = window.supabase.createClient(URL, KEY, {
+  auth: { storageKey: "angelina-home-auth" }
+});
+
+const $ = id => document.getElementById(id);
+let user = null;
+let tasks = [];
+let history = [];
+let profile = null;
+let page = "home";
+let filter = "all";
+let busy = false;
+let selectedDate = new Date();
+let calendarMonth = new Date();
+
+const frequencies = {
+  daily: "Täglich",
+  weekly: "Wöchentlich",
+  monthly: "Monatlich",
+  once: "Bei Bedarf"
+};
+
+const defaults = [
+["daily","Schlafzimmer",[
+"Bett machen",
+"Stoßlüften"
+]],
+["daily","Küche",[
+"Abwasch erledigen",
+"Geschirr wegräumen",
+"Arbeitsplatte abwischen",
+"Esstisch abwischen",
+"Spüle ausspülen"
+]],
+["daily","Haushalt",[
+"Herumliegende Sachen wegräumen",
+"Schmutzwäsche einsammeln"
+]],
+["weekly","Haushalt",[
+"Staub wischen",
+"Staubsaugen",
+"Boden wischen",
+"Müll rausbringen",
+"Mülleimer auswischen"
+]],
+["weekly","Küche",[
+"Spüle gründlich reinigen",
+"Herd reinigen",
+"Küchenfronten abwischen"
+]],
+["weekly","Wäsche",[
+"Wäsche sortieren",
+"Wäsche waschen",
+"Wäsche aufhängen",
+"Wäsche zusammenlegen",
+"Wäsche wegräumen"
+]],
+["weekly","Schlafzimmer",[
+"Bettwäsche abziehen",
+"Bett frisch beziehen"
+]],
+["weekly","Badezimmer",[
+"Toilettenschüssel reinigen",
+"Toilettensitz reinigen",
+"Toilette außen abwischen",
+"Waschbecken reinigen",
+"Spiegel putzen",
+"Armaturen reinigen",
+"Dusche reinigen",
+"Badewanne reinigen",
+"Duschwand reinigen",
+"Abfluss von Haaren befreien",
+"Badablagen abwischen",
+"Handtücher wechseln",
+"Badmülleimer leeren",
+"Badezimmerboden saugen",
+"Badezimmerboden wischen"
+]],
+["monthly","Wohnzimmer",[
+"Sofa absaugen",
+"Sofaflecken entfernen",
+"Unter dem Sofa saugen"
+]],
+["monthly","Küche",[
+"Kühlschrank auswischen",
+"Vorräte kontrollieren",
+"Haltbarkeitsdaten prüfen",
+"Backofen reinigen",
+"Mikrowelle reinigen",
+"Spülmaschine reinigen",
+"Küchenschränke kontrollieren"
+]],
+["monthly","Haushalt",[
+"Fenster bei Bedarf putzen",
+"Fensterrahmen abwischen",
+"Fußleisten reinigen",
+"Türen abwischen",
+"Türklinken reinigen",
+"Lichtschalter abwischen",
+"Waschmaschine reinigen",
+"Schubladen aufräumen",
+"Unter dem Bett saugen"
+]]
+];
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function dateKey(d = new Date()) {
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+
+function weekStart(d) {
+  const x = new Date(d);
+  x.setHours(0,0,0,0);
+  x.setDate(x.getDate()-((x.getDay()+6)%7));
+  return dateKey(x);
+}
+
+function completed(t) {
+  if (!t.completed) return false;
+  if (t.frequency === "once") return true;
+  if (!t.completed_at) return false;
+  const d = new Date(t.completed_at);
+  const now = new Date();
+  if (t.frequency === "daily")
+    return dateKey(d) === dateKey(now);
+  if (t.frequency === "weekly")
+    return weekStart(d) === weekStart(now);
+  return dateKey(d).slice(0,7) === dateKey(now).slice(0,7);
+}
+
+function fail(error) {
+  if (error) throw error;
+}
+
+async function initialize() {
+  const result = await db.from("profiles")
+    .select("*").eq("user_id",user.id).maybeSingle();
+  fail(result.error);
+  profile = result.data;
+
+  if (!profile) {
+    const existing = await db.from("tasks")
+      .select("id").limit(1);
+    fail(existing.error);
+
+    if (!existing.data.length) {
+      const rows = defaults.flatMap(([frequency,category,names]) =>
+        names.map(title => ({
+          user_id:user.id,title,category,frequency
+        }))
+      );
+      const inserted = await db.from("tasks").insert(rows);
+      fail(inserted.error);
+    }
+
+    const created = await db.from("profiles")
+      .upsert({user_id:user.id,display_name:"Angelina"})
+      .select().single();
+    fail(created.error);
+    profile = created.data;
+  }
+}
+
+async function load() {
+  const result = await db.from("tasks")
+    .select("*").order("created_at");
+  fail(result.error);
+  tasks = result.data || [];
+
+  const log = await db.from("task_history")
+    .select("*").order("completed_at",{ascending:false})
+    .limit(1000);
+  fail(log.error);
+  history = log.data || [];
+}
+
+async function start(session) {
+  user = session.user;
+  $("loginScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("navigation").classList.remove("hidden");
+  $("content").textContent = "Dein Zuhause wird geladen …";
+  try {
+    await initialize();
+    await load();
+    navigate("home");
+  } catch(e) {
+    $("status").textContent = e.message;
+  }
+}
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  $("loginError").textContent = "";
+  const button = e.target.querySelector("button");
+  button.disabled = true;
+  try {
+    const result = await db.auth.signInWithPassword({
+      email:$("email").value.trim(),
+      password:$("password").value
+    });
+    fail(result.error);
+    $("password").value = "";
+    await start(result.data.session);
+  } catch(e) {
+    $("loginError").textContent = e.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+
+async function restore() {
+  const result = await db.auth.getSession();
+  if (result.data.session) await start(result.data.session);
+}
+restore();
+
+function navigate(next) {
+  page = next;
+  document.querySelectorAll("nav button").forEach(b =>
+    b.classList.toggle("active",b.dataset.page===page)
+  );
+  render();
+  window.scrollTo(0,0);
+}
+
+function percent(list) {
+  return list.length ?
+    Math.round(list.filter(completed).length/list.length*100) : 0;
+}
+
+function taskHTML(t) {
+  const done = completed(t);
+  return `<div class="task ${done?"done":""}">
+    <button class="check" aria-label="Aufgabe abhaken"
+      onclick="toggleTask('${t.id}')">${done?"✓":""}</button>
+    <div class="task-info">
+      <div class="task-title">${esc(t.title)}</div>
+      <small>${esc(t.category)} · ${frequencies[t.frequency]}
+      ${t.reminder_time?" · "+esc(t.reminder_time.slice(0,5)):""}</small>
+    </div>
+    <button class="more" aria-label="Bearbeiten"
+      onclick="editTask('${t.id}')">⋯</button>
+  </div>`;
+}
+
+function tile(name,icon,list,key) {
+  return `<button class="tile" onclick="showFilter('${key}')">
+    <div class="tile-icon">${icon}</div>
+    <strong>${name}</strong>
+    <small>${list.filter(t=>!completed(t)).length} offen</small>
+    <div class="bar"><div style="width:${percent(list)}%"></div></div>
+  </button>`;
+}
+
+function todayTasks() {
+  const today = new Date();
+  const day = today.getDay() || 7;
+  return tasks.filter(t => {
+    if (t.due_date && t.due_date > dateKey(today)) return false;
+    return t.frequency==="daily" ||
+      (t.frequency==="weekly" && t.weekday===day) ||
+      (t.due_date===dateKey(today));
+  });
+}
+
+function homeHTML() {
+  const list = todayTasks();
+  const p = percent(list);
+  return `
+    <div class="eyebrow">${new Date().toLocaleDateString("de-DE",{
+      weekday:"long",day:"numeric",month:"long"
+    })}</div>
+    <h1>Hallo, ${esc(profile?.display_name || "Angelina")}.</h1>
+    <p>Ein schönes Zuhause. Ein klarer Kopf.</p>
+    <div class="card hero">
+      <div>
+        <div class="eyebrow">Dein Fortschritt</div>
+        <h2>${p===100?"Geschafft!":"Dein Tag."}</h2>
+        <small>${list.filter(completed).length} von ${list.length} erledigt</small>
+      </div>
+      <div class="ring" style="background:conic-gradient(var(--gold) ${p}%,#303030 0)">
+        <div class="ring-inner">${p}%</div>
+      </div>
+    </div>
+    <h2>Deine Routinen</h2>
+    <div class="grid">
+      ${tile("Täglich","☼",tasks.filter(t=>t.frequency==="daily"),"daily")}
+      ${tile("Wöchentlich","▦",tasks.filter(t=>t.frequency==="weekly"),"weekly")}
+      ${tile("Monatlich","◷",tasks.filter(t=>t.frequency==="monthly"),"monthly")}
+      ${tile("Badezimmer","◇",tasks.filter(t=>t.category==="Badezimmer"),"bath")}
+    </div>
+    <h2>Heute zu erledigen</h2>
+    ${list.map(taskHTML).join("") || "<p>Keine Aufgaben geplant.</p>"}
+    <br>
+    <button class="gold" onclick="editTask()">+ Neue Aufgabe</button>`;
+}
+
+function showFilter(value) {
+  filter = value;
+  navigate("tasks");
+}
+
+function tasksHTML() {
+  const filters = [
+    ["all","Alle"],["daily","Täglich"],
+    ["weekly","Wöchentlich"],["monthly","Monatlich"],
+    ["bath","Bad"],["once","Extras"]
+  ];
+  let list = tasks.filter(t =>
+    filter==="all" ||
+    (filter==="bath" ? t.category==="Badezimmer" : t.frequency===filter)
+  );
+  list.sort((a,b)=>Number(completed(a))-Number(completed(b)));
+  return `<h1>Aufgaben.</h1>
+    <p>Alles an seinem Platz.</p>
+    <button class="gold" onclick="editTask()">+ Aufgabe hinzufügen</button>
+    <div class="tabs">${filters.map(([k,n])=>
+      `<button class="${filter===k?"active":""}"
+      onclick="showFilter('${k}')">${n}</button>`).join("")}</div>
+    <p>${list.filter(completed).length} von ${list.length} erledigt</p>
+    ${list.map(taskHTML).join("") || "<p>Keine Aufgaben vorhanden.</p>"}`;
+}
+
+async function toggleTask(id) {
+  if (busy) return;
+  busy = true;
+  $("status").textContent = "";
+  try {
+    const t = tasks.find(x=>x.id===id);
+    const done = !completed(t);
+    const stamp = new Date().toISOString();
+    const result = await db.from("tasks").update({
+      completed:done,
+      completed_at:done?stamp:null
+    }).eq("id",id);
+    fail(result.error);
+    if (done) {
+      const log = await db.from("task_history").insert({
+        user_id:user.id,task_title:t.title,completed_at:stamp
+      });
+      fail(log.error);
+    }
+    await load();
+    render();
+  } catch(e) {
+    $("status").textContent=e.message;
+    try { await load(); render(); } catch {}
+  } finally { busy=false; }
+}
+
+function editTask(id) {
+  const t = tasks.find(x=>x.id===id);
+  $("editorTitle").textContent=t?"Aufgabe bearbeiten":"Neue Aufgabe";
+  $("taskId").value=t?.id || "";
+  $("taskName").value=t?.title || "";
+  $("taskCategory").value=t?.category || "Haushalt";
+  $("taskFrequency").value=t?.frequency || "daily";
+  $("taskWeekday").value=t?.weekday || "";
+  $("taskDate").value=t?.due_date || "";
+  $("taskTime").value=t?.reminder_time?.slice(0,5) || "";
+  $("deleteButton").classList.toggle("hidden",!t);
+  $("editor").showModal();
+}
+
+$("taskForm").onsubmit=async e=>{
+  e.preventDefault();
+  const title=$("taskName").value.trim();
+  if (!title) return;
+  const button=e.target.querySelector("button");
+  button.disabled=true;
+  const row={
+    title,
+    category:$("taskCategory").value,
+    frequency:$("taskFrequency").value,
+    weekday:Number($("taskWeekday").value)||null,
+    due_date:$("taskDate").value||null,
+    reminder_time:$("taskTime").value||null
+  };
+  try {
+    const id=$("taskId").value;
+    const result=id ?
+      await db.from("tasks").update(row).eq("id",id) :
+      await db.from("tasks").insert({...row,user_id:user.id});
+    fail(result.error);
+    $("editor").close();
+    await load();
+    render();
+  } catch(e) { alert(e.message); }
+  finally { button.disabled=false; }
+};
+
+async function deleteTask() {
+  if (!confirm("Diese Aufgabe wirklich löschen?")) return;
+  try {
+    const result=await db.from("tasks").delete()
+      .eq("id",$("taskId").value);
+    fail(result.error);
+    $("editor").close();
+    await load();
+    render();
+  } catch(e) { alert(e.message); }
+}
+
+function changeMonth(n) {
+  calendarMonth=new Date(calendarMonth.getFullYear(),
+    calendarMonth.getMonth()+n,1);
+  render();
+}
+
+function selectDay(day) {
+  selectedDate=new Date(calendarMonth.getFullYear(),
+    calendarMonth.getMonth(),day);
+  render();
+}
+
+function calendarHTML() {
+  const y=calendarMonth.getFullYear();
+  const m=calendarMonth.getMonth();
+  const offset=(new Date(y,m,1).getDay()+6)%7;
+  const count=new Date(y,m+1,0).getDate();
+  let cells=["Mo","Di","Mi","Do","Fr","Sa","So"]
+    .map(d=>`<small>${d}</small>`).join("");
+  cells+="<div></div>".repeat(offset);
+  for(let i=1;i<=count;i++) {
+    const key=dateKey(new Date(y,m,i));
+    cells+=`<button class="day
+      ${key===dateKey(selectedDate)?"selected":""}
+      ${key===dateKey()?"today":""}"
+      onclick="selectDay(${i})">${i}</button>`;
+  }
+  const key=dateKey(selectedDate);
+  const weekday=selectedDate.getDay()||7;
+  const list=tasks.filter(t=>{
+    if(t.due_date && t.due_date>key) return false;
+    return t.frequency==="daily" ||
+      t.due_date===key ||
+      (t.frequency==="weekly" && t.weekday===weekday);
+  });
+  return `<h1>Kalender.</h1>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <button class="ghost" onclick="changeMonth(-1)">‹</button>
+        <strong>${calendarMonth.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</strong>
+        <button class="ghost" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="calendar">${cells}</div>
+    </div>
+    <h2>${selectedDate.toLocaleDateString("de-DE",{day:"numeric",month:"long"})}</h2>
+    ${list.map(t=>`<div class="task">
+      <div class="task-info">${esc(t.title)}
+      <small>${esc(t.category)}</small></div>
+    </div>`).join("") || "<p>Keine Aufgaben geplant.</p>"}
+    <small>Kalender zeigt geplante Aufgaben. Abhaken kannst du sie im Aufgabenbereich.</small>`;
+}
+
+function statsHTML() {
+  const groups=["daily","weekly","monthly"];
+  return `<h1>Dein Fortschritt.</h1>
+    <p>Jeder kleine Schritt zählt.</p>
+    <div class="card">
+      <div class="eyebrow">Erledigte Aufgaben</div>
+      <h1>${tasks.filter(completed).length}</h1>
+      <small>Aktuelle Aufgabenperioden</small>
+    </div>
+    ${groups.map(f=>{
+      const list=tasks.filter(t=>t.frequency===f);
+      return `<div class="card">
+        <div class="eyebrow">${frequencies[f]}</div>
+        <h2>${percent(list)} %</h2>
+        <small>${list.filter(completed).length} von ${list.length} erledigt</small>
+        <div class="bar"><div style="width:${percent(list)}%"></div></div>
+      </div>`;
+    }).join("")}
+    <h2>Letzte Aktivitäten</h2>
+    ${history.slice(0,20).map(h=>`<div class="task">
+      <span style="color:var(--gold)">✓</span>
+      <div class="task-info">${esc(h.task_title)}
+      <small>${new Date(h.completed_at).toLocaleString("de-DE")}</small></div>
+    </div>`).join("") || "<p>Noch keine Aktivitäten.</p>"}`;
+}
+
+function profileHTML() {
+  return `<h1>Dein Profil.</h1>
+    <div class="card">
+      <div class="avatar" style="width:65px;height:65px;font-size:26px">A</div>
+      <h2>${esc(profile?.display_name)}</h2>
+      <p>${esc(user?.email)}</p>
+      <label>Dein Name</label>
+      <input id="displayName" maxlength="50" value="${esc(profile?.display_name)}">
+      <button class="gold" onclick="saveProfile()">Speichern</button>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Dein Design</div>
+      <h2>Black & Gold</h2>
+      <p>Elegant. Zeitlos. Minimalistisch.</p>
+    </div>
+    <div class="card">
+      <h2>Erinnerungen</h2>
+      <p>Uhrzeiten können bereits bei Aufgaben gespeichert werden.
+      Push-Benachrichtigungen sind noch nicht eingerichtet.</p>
+    </div>
+    <button class="ghost" style="width:100%" onclick="logout()">Abmelden</button>`;
+}
+
+async function saveProfile() {
+  const name=$("displayName").value.trim();
+  if(!name) return;
+  try {
+    const result=await db.from("profiles")
+      .update({display_name:name}).eq("user_id",user.id)
+      .select().single();
+    fail(result.error);
+    profile=result.data;
+    render();
+  } catch(e) { alert(e.message); }
+}
+
+async function logout() {
+  const result=await db.auth.signOut();
+  if(result.error) return alert(result.error.message);
+  location.reload();
+}
+
+function render() {
+  const views={
+    home:homeHTML,
+    tasks:tasksHTML,
+    calendar:calendarHTML,
+    stats:statsHTML,
+    profile:profileHTML
+  };
+  $("content").innerHTML=views[page]();
+}
+
+document.addEventListener("visibilitychange",async()=>{
+  if(!document.hidden && user && !busy) {
+    try { await load(); render(); }
+    catch(e) { $("status").textContent=e.message; }
+  }
+});
+
+setInterval(()=>{
+  if(user && !busy && !$("editor").open) render();
+},60000);
+</script>
+</body>
+</html>
